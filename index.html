@@ -37,13 +37,23 @@ b{font-weight:700;color:var(--ink)}
 .s1 .mid{grid-template-columns:minmax(0,1fr) min(37vw,calc(var(--u)*80));gap:calc(var(--u)*6)}
 .clock{cursor:pointer}
 .time{font-size:calc(var(--u)*32);font-weight:300;line-height:.9;letter-spacing:-.045em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.time .sec{font-size:.26em;font-weight:500;color:var(--dim);letter-spacing:0;margin-left:.25em;vertical-align:1.3em}
+.time .sec{font-size:.26em;font-weight:500;color:var(--dim);letter-spacing:0;margin-left:.3em}
 .date{margin-top:calc(var(--u)*2.8);font-size:calc(var(--u)*5.3);font-weight:500;color:var(--soft)}
-.odv{margin-top:calc(var(--u)*2.6);display:flex;align-items:baseline;gap:.6em;font-size:calc(var(--u)*4.2);color:var(--dim);flex-wrap:wrap}
-.odv b{color:var(--warm);font-size:1.13em}
+.now{margin-top:calc(var(--u)*3.3);display:flex;align-items:center;gap:calc(var(--u)*2.6);font-size:calc(var(--u)*4.2);color:var(--dim);white-space:nowrap}
+.now .ico{width:calc(var(--u)*8.3);height:calc(var(--u)*8.3)}
+.now .t{font-size:calc(var(--u)*6.4);font-weight:500;color:var(--ink);letter-spacing:-.01em}
+.wwrap{position:relative}
+.vdots{position:absolute;left:calc(var(--u)*-3.9);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
+.vdots i{width:4px;height:4px;border-radius:2px;background:#3a4256;transition:height .4s,background .4s}
+.vdots i.on{height:16px;background:var(--blue)}
+.rcol .msgs .m{justify-self:stretch;justify-content:center;overflow:hidden;text-overflow:ellipsis}
+.rcol .msgs .m span{overflow:hidden;text-overflow:ellipsis}
+/* screen 1: equal top/bottom space so the clock sits at the true vertical middle; screen dots float at the bottom */
+.s1{position:relative;padding-top:calc(var(--u)*4.4);padding-bottom:calc(var(--u)*4.4)}
+.s1dots{position:absolute;left:0;right:0;bottom:calc(var(--u)*2.2);justify-content:center}
 .pill{font-size:.8em;border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:.05em .7em;white-space:nowrap}
 .wdots{display:flex;justify-content:center;gap:6px;margin-top:calc(var(--u)*1.6)}
-.rcol{display:flex;flex-direction:column;gap:calc(var(--u)*3.4)}
+.rcol{display:flex;flex-direction:column;gap:calc(var(--u)*3.3)}
 .bin{padding:calc(var(--u)*2.6) calc(var(--u)*3.3);gap:calc(var(--u)*1.4)}
 .binrow{display:flex;align-items:center;gap:calc(var(--u)*3)}
 .tile{flex:none;width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:calc(var(--u)*3.3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;line-height:1}
@@ -61,6 +71,19 @@ b{font-weight:700;color:var(--ink)}
 .top b{font-size:1.15em;font-variant-numeric:tabular-nums}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3.9);align-items:start}
 .s2 .mid{align-content:center}
+.s2grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3.9);align-items:center}
+.legend{display:flex;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*2.9);color:var(--dim);white-space:nowrap}
+.legend span{display:flex;align-items:center;gap:4px}.legend .dot{width:6px;height:6px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:calc(var(--u)*.7);text-align:center;font-size:calc(var(--u)*3.5);font-variant-numeric:tabular-nums}
+.calg .wd{font-size:calc(var(--u)*2.8);color:var(--dim);font-weight:700;padding-bottom:calc(var(--u)*.6)}
+.calg .c{display:flex;align-items:center;justify-content:center}
+.calg .c span{width:calc(var(--u)*6.6);height:calc(var(--u)*6.6);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.calg .c.we{color:var(--dim)}
+.calg .c.past{color:#4a5366}
+.calg .c.pick span{box-shadow:inset 0 0 0 2px var(--pc);color:var(--ink);font-weight:700}
+.calg .c.past.pick span{box-shadow:inset 0 0 0 2px #2a3040;color:#4a5366;font-weight:400}
+.calg .c.today span{background:var(--blue);color:#071028;font-weight:700}
+.calg .c.today.pick span{background:var(--pc);color:#fff}
 
 /* cards */
 .card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:calc(var(--u)*5);
@@ -133,19 +156,20 @@ b{font-weight:700;color:var(--ink)}
       <div class="clock" id="clock" role="button" tabindex="0" aria-label="Open focus timer">
         <div class="time" id="time">--:--</div>
         <div class="date" id="date">&nbsp;</div>
-        <div class="odv"><span>Odivelas</span><b id="otime">--:--</b><span class="pill" id="odiff">…</span></div>
+        <div class="now" id="nowWx">&nbsp;</div>
       </div>
       <div class="rcol">
-        <div><div class="stack" id="one"></div><div class="wdots" id="wdots"></div></div>
+        <div class="wwrap"><div class="vdots" id="wdots"></div><div class="stack" id="one"></div></div>
         <div id="bin"></div>
+        <div class="stack msgs" data-msgs></div>
       </div>
     </div>
-    <div class="foot"><div class="stack msgs" data-msgs></div><div class="pdots" data-pd></div></div>
+    <div class="pdots s1dots" data-pd></div>
   </section>
 
   <section class="screen s2" aria-label="Widgets">
-    <div class="top"><span><b id="mini">--:--</b> · Zaandam</span><span id="pairLbl">Widgets 1–2 of 4</span></div>
-    <div class="mid"><div class="stack" id="two"></div></div>
+    <div class="top"><span><b id="mini">--:--</b> · Zaandam</span><span id="pairLbl">Widget 1 of 4</span></div>
+    <div class="mid s2grid"><div id="cal"></div><div class="stack" id="two"></div></div>
     <div class="foot"><div class="stack msgs" data-msgs></div><div class="pdots" data-pd></div></div>
   </section>
 </div>
@@ -171,10 +195,10 @@ b{font-weight:700;color:var(--ink)}
 <script>
 {
 /* ================= settings ================= */
-const VERSION='2.1.0';
+const VERSION='2.3.0';
 const HOME={name:'Zaandam',tz:'Europe/Amsterdam',lat:52.4389,lon:4.8258};
 const AWAY={name:'Odivelas',tz:'Europe/Lisbon',lat:38.7928,lon:-9.1838};
-const WIDGET_SECONDS=9, PAIR_SECONDS=12, MSG_SECONDS=7;
+const WIDGET_SECONDS=9, PAIR_SECONDS=10, MSG_SECONDS=7;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -362,6 +386,23 @@ function wToday(){
 }
 const WIDGETS=[wRain,wDays,wAway,wToday];
 
+/* month view for screen 2: today highlighted, HVC pickup days ringed in bin colors */
+function wCal(){
+  const t=todayISO(),[y,m]=t.split('-').map(Number);
+  const first=new Date(Date.UTC(y,m-1,1)),days=new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(first.getUTCDay()+6)%7;
+  const picks={};(S.bins||[]).forEach(b=>{if(!picks[b.d])picks[b.d]=b});
+  const title=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
+  let cells=['M','T','W','T','F','S','S'].map(d=>'<div class="wd">'+d+'</div>').join('');
+  for(let i=0;i<lead;i++) cells+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const iso=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),pk=picks[iso],dow=(lead+d-1)%7;
+    const cls='c'+(iso===t?' today':'')+(iso<t?' past':'')+(pk?' pick':'')+(dow>=5?' we':'');
+    cells+='<div class="'+cls+'"'+(pk?' style="--pc:'+pk.col+'" title="'+esc(pk.name)+'"':'')+'><span>'+d+'</span></div>';
+  }
+  const legend='<div class="legend"><span><i class="dot" style="background:'+BIN_COL.paper+'"></i>Paper</span><span><i class="dot" style="background:'+BIN_COL.gft+'"></i>GFT</span><span><i class="dot" style="background:'+BIN_COL.plastic+'"></i>Plastic</span></div>';
+  return '<div class="card"><div class="hd"><h2>'+esc(title)+'</h2>'+legend+'</div><div class="calg">'+cells+'</div></div>';
+}
+
 /* ================= footer messages ================= */
 function messages(){
   const out=[],I=rainInfo(),H=S.home,A=S.away;
@@ -373,7 +414,7 @@ function messages(){
   if(I){
     const amt=I.total<0.5?'A little':'About '+(I.total<1.5?'1':Math.round(I.total))+' mm of';
     if(I.first===0) out.push(['rain',rainSvg+'<span>'+(I.snow?'Snowing':'Raining')+' now'+(I.stop?', dry again around <b>'+esc(I.stop)+'</b>':'')+'</span>']);
-    else if(I.first>0) out.push(['rain',rainSvg+'<span>'+amt+' '+I.word+' expected in <b>'+(I.first*I.R.step)+' minutes</b></span>']);
+    else if(I.first>0) out.push(['rain',rainSvg+'<span>'+amt+' '+I.word+' in <b>'+(I.first*I.R.step)+' min</b></span>']);
     else out.push(['rain',rainSvg+'<span>Dry for the next <b>2 hours</b></span>']);
     if(I.first>0&&I.stop) out.push(['rain',rainSvg+'<span>'+(I.snow?'Snow':'Rain')+' stops around <b>'+esc(I.stop)+'</b></span>']);
   }
@@ -397,27 +438,27 @@ let wi=0,pi=0,mi=0,msgList=[];
 function render(){
   const html=WIDGETS.map(f=>f());
   $('one').innerHTML=html.map((h,i)=>'<div class="'+(i===wi?'on':'')+'">'+h+'</div>').join('');
-  $('two').innerHTML=[0,1].map(p=>'<div class="pair'+(p===pi?' on':'')+'">'+html[p*2]+html[p*2+1]+'</div>').join('');
+  $('cal').innerHTML=wCal();
+  $('two').innerHTML=html.map((h,i)=>'<div class="'+(i===pi?'on':'')+'">'+h+'</div>').join('');
   $('bin').innerHTML=wBin();
+  if(S.home&&S.home.current){const c=S.home.current,[k,l]=wmo(c.weather_code,+c.is_day===1);
+    $('nowWx').innerHTML=icon(k)+'<span class="t">'+Math.round(c.temperature_2m)+'°</span><span>'+esc(l)+' · feels like '+Math.round(c.apparent_temperature)+'°</span>';}
   $('wdots').innerHTML=WIDGETS.map((_,i)=>'<i class="'+(i===wi?'on':'')+'"></i>').join('');
   msgList=messages();if(mi>=msgList.length)mi=0;
   document.querySelectorAll('[data-msgs]').forEach(el=>{el.innerHTML=msgList.map((m,i)=>'<div class="m '+m[0]+(i===mi?' on':'')+'">'+m[1]+'</div>').join('')});
 }
 function show(el,i){[...el.children].forEach((c,k)=>c.classList.toggle('on',k===i))}
 setInterval(()=>{wi=(wi+1)%WIDGETS.length;show($('one'),wi);show($('wdots'),wi)},WIDGET_SECONDS*1000);
-setInterval(()=>{pi=(pi+1)%2;show($('two'),pi);$('pairLbl').textContent='Widgets '+(pi*2+1)+'–'+(pi*2+2)+' of 4'},PAIR_SECONDS*1000);
+setInterval(()=>{pi=(pi+1)%WIDGETS.length;show($('two'),pi);$('pairLbl').textContent='Widget '+(pi+1)+' of '+WIDGETS.length},PAIR_SECONDS*1000);
 setInterval(()=>{if(!msgList.length)return;mi=(mi+1)%msgList.length;document.querySelectorAll('[data-msgs]').forEach(el=>show(el,mi))},MSG_SECONDS*1000);
 
 /* ================= clock ================= */
 let wakeUntil=0;
 function tick(){
-  const d=new Date(),p=parts(d,HOME.tz),o=parts(d,AWAY.tz);
+  const d=new Date(),p=parts(d,HOME.tz);
   $('time').innerHTML=esc(p.hour+':'+p.minute)+'<span class="sec">'+esc(p.second)+'</span>';
   $('mini').textContent=p.hour+':'+p.minute;
   $('date').textContent=p.weekday+' '+p.day+' '+p.month;
-  $('otime').textContent=o.hour+':'+o.minute;
-  const diff=(offsetMin(d,AWAY.tz)-offsetMin(d,HOME.tz))/60;
-  $('odiff').textContent=diff===0?'same time':Math.abs(diff)+' h '+(diff<0?'behind':'ahead');
   const h=+p.hour;
   document.body.classList.toggle('night',(h>=23||h<7)&&Date.now()>wakeUntil&&!$('focus').classList.contains('on'));
 }
