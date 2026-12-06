@@ -42,7 +42,17 @@ b{font-weight:700;color:var(--ink)}
 .odv{margin-top:calc(var(--u)*2.6);display:flex;align-items:baseline;gap:.6em;font-size:calc(var(--u)*4.2);color:var(--dim);flex-wrap:wrap}
 .odv b{color:var(--warm);font-size:1.13em}
 .pill{font-size:.8em;border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:.05em .7em;white-space:nowrap}
-.wdots{display:flex;justify-content:center;gap:6px;margin-top:calc(var(--u)*2.2)}
+.wdots{display:flex;justify-content:center;gap:6px;margin-top:calc(var(--u)*1.6)}
+.rcol{display:flex;flex-direction:column;gap:calc(var(--u)*3.4)}
+.bin{padding:calc(var(--u)*2.6) calc(var(--u)*3.3);gap:calc(var(--u)*1.4)}
+.binrow{display:flex;align-items:center;gap:calc(var(--u)*3)}
+.tile{flex:none;width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:calc(var(--u)*3.3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;line-height:1}
+.tile b{font-size:calc(var(--u)*5.8);color:#fff}.tile small{font-size:calc(var(--u)*2.6);font-weight:700;opacity:.9}
+.bi{flex:1;min-width:0}.bi h3{font-size:calc(var(--u)*4.4);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.later{flex:none;display:flex;flex-direction:column;gap:calc(var(--u)*.9);font-size:calc(var(--u)*3.3);color:var(--soft)}
+.later div{display:flex;align-items:center;gap:6px;white-space:nowrap}.later span{color:var(--dim)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
 .wdots i{width:4px;height:4px;border-radius:2px;background:#3a4256;transition:width .4s,background .4s}
 .wdots i.on{width:16px;background:var(--blue)}
 
@@ -125,9 +135,9 @@ b{font-weight:700;color:var(--ink)}
         <div class="date" id="date">&nbsp;</div>
         <div class="odv"><span>Odivelas</span><b id="otime">--:--</b><span class="pill" id="odiff">…</span></div>
       </div>
-      <div>
-        <div class="stack" id="one"></div>
-        <div class="wdots" id="wdots"></div>
+      <div class="rcol">
+        <div><div class="stack" id="one"></div><div class="wdots" id="wdots"></div></div>
+        <div id="bin"></div>
       </div>
     </div>
     <div class="foot"><div class="stack msgs" data-msgs></div><div class="pdots" data-pd></div></div>
@@ -161,7 +171,7 @@ b{font-weight:700;color:var(--ink)}
 <script>
 {
 /* ================= settings ================= */
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 const HOME={name:'Zaandam',tz:'Europe/Amsterdam',lat:52.4389,lon:4.8258};
 const AWAY={name:'Odivelas',tz:'Europe/Lisbon',lat:38.7928,lon:-9.1838};
 const WIDGET_SECONDS=9, PAIR_SECONDS=12, MSG_SECONDS=7;
@@ -209,7 +219,7 @@ function wmo(c,day){c=+c;
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((+d%360)+360)%360/45)%8];
 
 /* ================= data ================= */
-const S={home:null,away:null,rain:null,errHome:false,errAway:false};
+const S={home:null,away:null,rain:null,bins:null,errHome:false,errAway:false,errBins:false};
 
 function omUrl(p,extra){return 'https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&timezone='+encodeURIComponent(p.tz)+extra}
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
@@ -244,6 +254,43 @@ async function loadRain(){
     S.rain=m?{src:'Open-Meteo',step:15,pts:m.time.slice(0,9).map((t,i)=>({t:t.slice(11,16),mmh:(+m.precipitation[i]||0)*4}))}:null;
   }
   render();
+}
+
+/* HVC trash pickups: read from the CalendarioHVC repo's feed (updated daily by its GitHub Action).
+   UID looks like hvc-<stream>-<pickup date>@calendariohvc, SUMMARY like "Put the paper out". */
+const BINS_URL='https://the-tiagomapereira.github.io/CalendarioHVC/bins.ics';
+const BIN_COL={paper:'#3f7fc4',gft:'#4c9a45',plastic:'#c9711c'};
+async function loadBins(){
+  try{
+    const r=await fetch(BINS_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const txt=(await r.text()).replace(/\r?\n[ \t]/g,'');
+    const list=[];
+    txt.split('BEGIN:VEVENT').slice(1).forEach(ev=>{
+      const u=ev.match(/UID:hvc-[^-\s]+-(\d{4}-\d{2}-\d{2})/),m=ev.match(/SUMMARY:Put the (.+?) out/i);
+      if(!u||!m) return;
+      const raw=m[1].trim(),k=raw.toLowerCase();
+      list.push({d:u[1],name:k==='gft'?'GFT':raw.charAt(0).toUpperCase()+raw.slice(1),col:BIN_COL[k]||'#6d7873'});
+    });
+    list.sort((a,b)=>a.d<b.d?-1:1);
+    S.bins=list;S.errBins=false;
+  }catch(e){S.errBins=true}
+  render();
+}
+function todayISO(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:HOME.tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return p}
+function dayDiff(a,b){return Math.round((Date.parse(a+'T12:00:00Z')-Date.parse(b+'T12:00:00Z'))/864e5)}
+function upcomingBins(){const t=todayISO();return (S.bins||[]).filter(x=>x.d>=t)}
+function wBin(){
+  const up=upcomingBins();
+  if(!S.bins) return '<div class="card bin"><div class="hd"><h2>Next pickup</h2><span>HVC</span></div><div class="note muted">'+(S.errBins?'Trash calendar unavailable, retrying…':'Loading…')+'</div></div>';
+  if(!up.length) return '<div class="card bin"><div class="hd"><h2>Next pickup</h2><span>HVC</span></div><div class="note muted">No pickups in the calendar yet. HVC usually publishes the new dates soon.</div></div>';
+  const n=up[0],t=todayISO(),dd=dayDiff(n.d,t),h=+parts(new Date(),HOME.tz).hour;
+  const dt=new Date(n.d+'T12:00:00Z'),f=o=>new Intl.DateTimeFormat('en-GB',Object.assign({timeZone:'UTC'},o)).format(dt);
+  const when=dd===0?'Today':dd===1?(h>=16?'Tomorrow · put it out tonight':'Tomorrow'):'In '+dd+' days';
+  const later=up.slice(1,3).map(x=>{const d2=new Date(x.d+'T12:00:00Z');
+    return '<div><i class="dot" style="background:'+x.col+'"></i>'+esc(x.name)+' <span>'+esc(new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',timeZone:'UTC'}).format(d2))+'</span></div>'}).join('');
+  return '<div class="card bin"><div class="binrow"><div class="tile" style="background:'+n.col+'"><small>'+esc(f({weekday:'short'}).toUpperCase())+'</small><b>'+esc(f({day:'numeric'}))+'</b><small>'+esc(f({month:'short'}).toUpperCase())+'</small></div>'+
+    '<div class="bi"><div class="hd" style="justify-content:flex-start"><span>Next pickup · HVC</span></div><h3>'+esc(n.name)+'</h3><div class="note">'+esc(when)+'</div></div>'+
+    (later?'<div class="later">'+later+'</div>':'')+'</div></div>';
 }
 
 /* ================= widgets ================= */
@@ -318,6 +365,10 @@ const WIDGETS=[wRain,wDays,wAway,wToday];
 /* ================= footer messages ================= */
 function messages(){
   const out=[],I=rainInfo(),H=S.home,A=S.away;
+  const ub=upcomingBins();
+  if(ub.length){const dd=dayDiff(ub[0].d,todayISO()),h=+parts(new Date(),HOME.tz).hour,dot='<i class="dot" style="background:'+ub[0].col+'"></i>';
+    if(dd===0&&h<12) out.push(['',dot+'<span><b>'+esc(ub[0].name)+'</b> pickup today</span>']);
+    else if(dd===1&&h>=16) out.push(['',dot+'<span>Put the <b>'+esc(ub[0].name.toLowerCase()==='gft'?'GFT':ub[0].name.toLowerCase())+'</b> bin out tonight</span>']);}
   const rainSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#7aa2ff" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+P.rain+'</svg>';
   if(I){
     const amt=I.total<0.5?'A little':'About '+(I.total<1.5?'1':Math.round(I.total))+' mm of';
@@ -347,6 +398,7 @@ function render(){
   const html=WIDGETS.map(f=>f());
   $('one').innerHTML=html.map((h,i)=>'<div class="'+(i===wi?'on':'')+'">'+h+'</div>').join('');
   $('two').innerHTML=[0,1].map(p=>'<div class="pair'+(p===pi?' on':'')+'">'+html[p*2]+html[p*2+1]+'</div>').join('');
+  $('bin').innerHTML=wBin();
   $('wdots').innerHTML=WIDGETS.map((_,i)=>'<i class="'+(i===wi?'on':'')+'"></i>').join('');
   msgList=messages();if(mi>=msgList.length)mi=0;
   document.querySelectorAll('[data-msgs]').forEach(el=>{el.innerHTML=msgList.map((m,i)=>'<div class="m '+m[0]+(i===mi?' on':'')+'">'+m[1]+'</div>').join('')});
@@ -423,10 +475,11 @@ async function checkUpdate(){
 }
 
 /* ================= start ================= */
-async function refreshAll(){await loadHome();loadAway();loadRain()}
+async function refreshAll(){loadBins();await loadHome();loadAway();loadRain()}
 fRender();tick();drawDots();render();refreshAll();keepAwake();
 setInterval(()=>{tick();fTick()},1000);
 setInterval(loadRain,5*60*1000);
+setInterval(loadBins,3*60*60*1000);
 setInterval(()=>{loadHome();loadAway()},15*60*1000);
 setInterval(render,60*1000);
 setInterval(checkUpdate,10*60*1000);
