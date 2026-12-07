@@ -9,3 +9,11 @@ A full-screen desk display for an old Huawei P20 Lite (landscape, notch on the l
 - The page checks `version.json` every 10 minutes and reloads itself when a new version is published.
 
 Live at https://the-tiagomapereira.github.io/desk-companion/
+
+## Auction House screens (3 and 4)
+Screens 3 (Auction House) and 4 (Your gold) read `data/ah.json`, built from the World of Warcraft addon
+Marisco's Item Value Scanner (its SavedVariables file `MariscosItemValueScanner.lua`, written when you log out or `/reload`):
+
+    python3 tools/export_ah.py <path to MariscosItemValueScanner.lua> data/ah.json
+
+No character names are exported, only item names, prices and totals. The sync is done on request.

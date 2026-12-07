@@ -73,7 +73,22 @@ b{font-weight:700;color:var(--ink)}
 .top b{font-size:1.15em;font-variant-numeric:tabular-nums}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3.9);align-items:start}
 .s2 .mid{align-content:center}
-.s2grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3.9);align-items:center}
+.s2grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3.9);align-items:stretch;align-content:center}
+/* equal heights: every card on screens 2-4 fills its slot, so neighbours line up top and bottom */
+.s2grid>#cal,.s2grid>.stack>div,#ahWatch,#ahSales,#ahHold,.ahcol>div{display:flex}
+.s2grid>#cal>.card,.s2grid>.stack>div>.card,#ahWatch>.card,#ahSales>.card,#ahHold>.card,.ahcol>div>.card{flex:1}
+.ahcol>div{flex:1}
+/* breathing room: the same gap above and below the cards as between them */
+.s2,.s3,.s4{gap:calc(var(--u)*3.9)}
+/* the main element of a stretched card takes the extra room, so headers, charts and their labels stay together */
+#ahWatch .rows{flex:1;justify-content:space-between}
+.ahcol .spark,#ahHold .spark{flex:1 1 0;height:0;min-height:calc(var(--u)*6.5)}
+#ahSales .dbars{flex:1 1 0;height:0;min-height:calc(var(--u)*10)}
+.s2grid .bars{flex:1;height:auto;min-height:calc(var(--u)*16)}
+.s2grid .days{flex:1;align-content:space-between}
+.s2grid .big{flex:1}
+.s2grid .sunrow{flex:1;align-items:center}
+.ahcol .mo{flex:1;align-items:center}
 .legend{display:flex;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*2.9);color:var(--dim);white-space:nowrap}
 .legend span{display:flex;align-items:center;gap:4px}.legend .dot{width:6px;height:6px}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:calc(var(--u)*.7);text-align:center;font-size:calc(var(--u)*3.5);font-variant-numeric:tabular-nums}
@@ -119,11 +134,38 @@ b{font-weight:700;color:var(--ink)}
 .sunrow .v{font-size:calc(var(--u)*5.5);font-weight:500}
 .arc{width:calc(var(--u)*30);height:calc(var(--u)*11)}
 
+/* auction house screens */
+.ahgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:calc(var(--u)*3.9);align-items:stretch;align-content:stretch}
+.ahcol{display:flex;flex-direction:column;gap:calc(var(--u)*3.3);min-height:0}
+.rows{display:flex;flex-direction:column;gap:calc(var(--u)*.9)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:calc(var(--u)*2.4);align-items:center;font-size:calc(var(--u)*3.6);white-space:nowrap}
+.row .n{overflow:hidden;text-overflow:ellipsis}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+.row .c{text-align:right;font-size:.92em;font-variant-numeric:tabular-nums;min-width:3.6em}
+.row .x{color:var(--dim);font-size:.9em;text-align:right}
+.row svg{width:calc(var(--u)*11);height:calc(var(--u)*4.4);display:block}
+.row.two{grid-template-columns:minmax(0,1fr) auto}
+.up{color:#7fd1a0}.dn{color:#ff8a7a}.flat{color:var(--dim)}
+.mo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3.3)}
+.mo h4{font-size:calc(var(--u)*3.1);color:var(--dim);font-weight:500;margin-bottom:calc(var(--u)*.8)}
+.mo .row{grid-template-columns:minmax(0,1fr) auto;font-size:calc(var(--u)*3.4)}
+.kpi{display:flex;align-items:baseline;gap:calc(var(--u)*2.4);flex-wrap:wrap}
+.kpi .k{font-size:calc(var(--u)*8.3);font-weight:300;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:calc(var(--u)*3.6);color:var(--dim)}
+.spark{width:100%;height:calc(var(--u)*8.5);display:block}
+
+.dbars{display:flex;align-items:flex-end;gap:3px;height:calc(var(--u)*13);border-bottom:1px solid var(--faint)}
+.dbars i{flex:1;background:var(--sun);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+.dbars i.z{background:var(--faint)}
+.g{color:#ffd36b}.sv{color:#c9d0dc}.cp{color:#e09a6a}
+.q0{color:#9d9d9d}.q2{color:#62e06b}.q3{color:#5aa9ff}.q4{color:#c07bff}
+
 /* footer */
 .foot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.9)}
 .msgs .m{justify-self:center;display:flex;align-items:center;gap:8px;font-size:calc(var(--u)*3.9);color:var(--soft);
   padding:calc(var(--u)*1.6) calc(var(--u)*4.4);border-radius:99px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
 .msgs .m.rain{background:rgba(122,162,255,.08);border-color:rgba(122,162,255,.18)}
+.msgs .m.ahm{background:rgba(255,211,107,.06);border-color:rgba(255,211,107,.18)}
 .msgs .m.warm{background:rgba(255,184,107,.06);border-color:rgba(255,184,107,.18)}
 .msgs .m svg{width:16px;height:16px;flex:none}
 .pdots{display:flex;gap:6px}
@@ -170,9 +212,21 @@ b{font-weight:700;color:var(--ink)}
   </section>
 
   <section class="screen s2" aria-label="Widgets">
-    <div class="top"><span><b id="mini">--:--</b> · Zaandam</span><span id="pairLbl">Widget 1 of 4</span></div>
+    <div class="top"><span><b data-mini>--:--</b> · Zaandam</span><span id="pairLbl">Widget 1 of 4</span></div>
     <div class="mid s2grid"><div id="cal"></div><div class="stack" id="two"></div></div>
     <div class="foot"><div class="stack msgs" data-msgs></div><div class="pdots" data-pd></div></div>
+  </section>
+
+  <section class="screen s3" aria-label="Auction House market">
+    <div class="top"><span><b data-mini>--:--</b> · Auction House</span><span></span></div>
+    <div class="mid ahgrid"><div id="ahWatch"></div><div class="ahcol"><div id="ahIndex"></div><div id="ahMovers"></div></div></div>
+    <div class="foot"><div class="msgs"><div class="m ahm"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-ahage>…</span></div></div><div class="pdots" data-pd></div></div>
+  </section>
+
+  <section class="screen s4" aria-label="Your gold">
+    <div class="top"><span><b data-mini>--:--</b> · Your gold</span><span></span></div>
+    <div class="mid ahgrid"><div id="ahSales"></div><div id="ahHold"></div></div>
+    <div class="foot"><div class="msgs"><div class="m ahm"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-ahage>…</span></div></div><div class="pdots" data-pd></div></div>
   </section>
 </div>
 
@@ -197,7 +251,7 @@ b{font-weight:700;color:var(--ink)}
 <script>
 {
 /* ================= settings ================= */
-const VERSION='2.3.1';
+const VERSION='2.4.0';
 const HOME={name:'Zaandam',tz:'Europe/Amsterdam',lat:52.4389,lon:4.8258};
 const AWAY={name:'Odivelas',tz:'Europe/Lisbon',lat:38.7928,lon:-9.1838};
 const WIDGET_SECONDS=9, PAIR_SECONDS=10, MSG_SECONDS=7;
@@ -247,7 +301,7 @@ function tcol(t){t=+t;return t<=0?'#a9e1ff':t<=10?'#7aa2ff':t<=17?'#7fd1a0':t<=2
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((+d%360)+360)%360/45)%8];
 
 /* ================= data ================= */
-const S={home:null,away:null,rain:null,bins:null,errHome:false,errAway:false,errBins:false};
+const S={home:null,away:null,rain:null,bins:null,ah:null,errHome:false,errAway:false,errBins:false,errAH:false};
 
 function omUrl(p,extra){return 'https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&timezone='+encodeURIComponent(p.tz)+extra}
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
@@ -320,6 +374,50 @@ function wBin(){
     '<div class="bi"><div class="hd" style="justify-content:flex-start"><span>Next pickup · HVC</span></div><h3>'+esc(n.name)+'</h3><div class="note">'+esc(when)+'</div></div>'+
     (later?'<div class="later">'+later+'</div>':'')+'</div></div>';
 }
+
+/* ================= auction house (data/ah.json, exported from Marisco's Item Value Scanner) ================= */
+async function loadAH(){
+  try{const r=await fetch('data/ah.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);S.ah=await r.json();S.errAH=false}
+  catch(e){S.errAH=true}
+  render();
+}
+function money(c){c=Math.round(+c||0);const neg=c<0;c=Math.abs(c);const g=Math.floor(c/10000),sv=Math.floor(c%10000/100),cp=c%100;
+  let h=g?'<span class="g">'+g.toLocaleString('en-GB')+'g</span>'+(g<100&&sv?' <span class="sv">'+sv+'s</span>':''):sv?'<span class="sv">'+sv+'s</span>'+(cp?' <span class="cp">'+cp+'c</span>':''):'<span class="cp">'+cp+'c</span>';
+  return (neg?'−':'')+h}
+function pct(c){if(c==null)return '<span class="flat">–</span>';const cl=c>0.5?'up':c<-0.5?'dn':'flat';
+  return '<span class="'+cl+'">'+(c>0?'+':c<0?'−':'')+Math.abs(c).toFixed(Math.abs(c)<10?1:0)+'%</span>'}
+function spark(pts,cls,col){if(!pts||pts.length<2)return '<svg class="'+(cls||'')+'"></svg>';
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const W=100,H=30,d=pts.map((p,i)=>(i?'L':'M')+((p[0]-x0)/Math.max(1,x1-x0)*W).toFixed(1)+' '+(H-2-(p[1]-y0)/Math.max(1e-9,y1-y0)*(H-4)).toFixed(1)).join(' ');
+  return '<svg class="'+(cls||'')+'" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'}
+const tcl=c=>c==null?'#8a93a8':c>0.5?'#7fd1a0':c<-0.5?'#ff8a7a':'#8a93a8';
+function ahAge(){const A=S.ah;if(!A)return S.errAH?'No AH data yet':'…';const h=(Date.now()/1000-A.lastScan)/3600;
+  const d=new Date(A.lastScan*1000),when=hm(d,HOME.tz),day=new Intl.DateTimeFormat('en-GB',{timeZone:HOME.tz,weekday:'short',day:'numeric',month:'short'}).format(d);
+  return 'Last scan '+day+', '+when+' ('+(h<1?Math.max(1,Math.round(h*60))+' min':h<48?Math.round(h)+' h':Math.round(h/24)+' days')+' ago) · '+(A.scanItems||0).toLocaleString('en-GB')+' items scanned'}
+function ahEmpty(t){return '<div class="card"><div class="hd"><h2>'+t+'</h2></div><div class="note muted">'+(S.errAH?'No Auction House data yet. It appears after your next scan is synced.':'Loading…')+'</div></div>'}
+function wWatch(){const A=S.ah;if(!A)return ahEmpty('Watched items');
+  const rows=A.watched.slice(0,9).map(x=>'<div class="row"><span class="n q'+x.q+'">'+esc(x.name)+'</span>'+spark(x.spark,'',tcl(x.ch7))+'<span class="v">'+(x.price?money(x.price):'<span class="flat">not listed</span>')+'</span><span class="c">'+pct(x.ch7)+'</span></div>').join('');
+  return '<div class="card"><div class="hd"><h2>Watched items</h2><span>price · 7 days</span></div><div class="rows">'+(rows||'<div class="note muted">No watched items. Right-click items in Market History to watch them.</div>')+'</div></div>'}
+function wIndex(){const A=S.ah;if(!A)return ahEmpty('Market');const I=A.index;
+  return '<div class="card"><div class="hd"><h2>Market this week</h2><span>'+A.scans+' scans · '+Math.round(A.days)+' days</span></div>'+
+    '<div class="kpi"><span class="k">'+pct(I.ch7)+'</span><span class="s">all items</span><span class="k" style="font-size:calc(var(--u)*6)">'+pct(I.profCh7)+'</span><span class="s">materials</span></div>'+
+    spark(I.series,'spark',tcl(I.ch7))+'</div>'}
+function wMovers(){const A=S.ah;if(!A)return ahEmpty('Biggest moves');
+  const col=(l)=>l.slice(0,3).map(x=>'<div class="row"><span class="n q'+x.q+'">'+esc(x.name)+'</span><span class="c">'+pct(x.ch7)+'</span></div>').join('')||'<div class="note muted">None this week</div>';
+  return '<div class="card"><div class="hd"><h2>Biggest moves</h2><span>materials · 7 days</span></div><div class="mo"><div><h4>Rising</h4><div class="rows">'+col(A.risers)+'</div></div><div><h4>Falling</h4><div class="rows">'+col(A.fallers)+'</div></div></div></div>'}
+function wSales(){const A=S.ah;if(!A)return ahEmpty('Your sales');const s=A.sales,mx=Math.max(1,...s.daily);
+  const bars=s.daily.map(v=>'<i class="'+(v?'':'z')+'" style="height:'+(v?Math.max(4,v/mx*100):3).toFixed(0)+'%"></i>').join('');
+  const top=s.top.slice(0,3).map(x=>'<div class="row two"><span class="n">'+esc(x.name)+'</span><span class="v">'+money(x.net)+'</span></div>').join('');
+  return '<div class="card"><div class="hd"><h2>Your sales</h2><span>after the AH cut</span></div>'+
+    '<div class="kpi"><span class="k">'+money(s.net30)+'</span><span class="s">30 days · '+s.n30+' sales</span></div>'+
+    '<div class="note">This week <b>'+money(s.net7)+'</b> from '+s.n7+' sales</div>'+
+    '<div class="dbars">'+bars+'</div><div class="axis"><span>14 days ago</span><span>today</span></div>'+
+    '<div class="rows">'+top+'</div></div>'}
+function wHold(){const A=S.ah;if(!A)return ahEmpty('Your stash');const h=A.holdings;
+  const top=h.top.slice(0,5).map(x=>'<div class="row"><span class="n q'+x.q+'">'+esc(x.name)+'</span><span class="x">×'+x.n+'</span><span class="v">'+money(x.value)+'</span><span class="c">'+pct(x.ch7)+'</span></div>').join('');
+  return '<div class="card"><div class="hd"><h2>Your stash</h2><span>all characters · '+h.items+' items</span></div>'+
+    '<div class="kpi"><span class="k">'+money(h.total)+'</span><span class="s">market value</span></div>'+
+    spark(h.series,'spark','#ffc36b')+'<div class="rows">'+top+'</div></div>'}
 
 /* ================= widgets ================= */
 function rainInfo(){
@@ -443,6 +541,9 @@ function render(){
   const html=WIDGETS.map(f=>f());
   $('one').innerHTML=html.map((h,i)=>'<div class="'+(i===wi?'on':'')+'">'+h+'</div>').join('');
   $('cal').innerHTML=wCal();
+  $('ahWatch').innerHTML=wWatch();$('ahIndex').innerHTML=wIndex();$('ahMovers').innerHTML=wMovers();
+  $('ahSales').innerHTML=wSales();$('ahHold').innerHTML=wHold();
+  document.querySelectorAll('[data-ahage]').forEach(el=>el.textContent=ahAge());
   $('two').innerHTML=html.map((h,i)=>'<div class="'+(i===pi?'on':'')+'">'+h+'</div>').join('');
   $('bin').innerHTML=wBin();
   if(S.home&&S.home.current){const c=S.home.current,[k,l]=wmo(c.weather_code,+c.is_day===1);
@@ -461,7 +562,7 @@ let wakeUntil=0;
 function tick(){
   const d=new Date(),p=parts(d,HOME.tz);
   $('time').innerHTML=esc(p.hour+':'+p.minute)+'<span class="sec">'+esc(p.second)+'</span>';
-  $('mini').textContent=p.hour+':'+p.minute;
+  document.querySelectorAll('[data-mini]').forEach(el=>el.textContent=p.hour+':'+p.minute);
   $('date').innerHTML=esc(p.weekday)+', <span class="dn">'+esc(p.day)+'</span> '+esc(p.month)+' <span class="yr">| '+esc(p.year)+'</span>';
   const h=+p.hour;
   document.body.classList.toggle('night',(h>=23||h<7)&&Date.now()>wakeUntil&&!$('focus').classList.contains('on'));
@@ -472,13 +573,13 @@ document.addEventListener('pointerdown',()=>{wakeUntil=Date.now()+60000;document
 const pager=$('pager');
 function pageIdx(){return Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth))}
 function drawDots(){const i=pageIdx();document.querySelectorAll('[data-pd]').forEach(el=>{
-  el.innerHTML=[0,1].map(k=>'<button type="button" aria-label="Screen '+(k+1)+'" class="'+(k===i?'on':'')+'" data-go="'+k+'"></button>').join('')})}
+  const n=document.querySelectorAll('.screen').length;el.innerHTML=Array.from({length:n},(_,k)=>k).map(k=>'<button type="button" aria-label="Screen '+(k+1)+'" class="'+(k===i?'on':'')+'" data-go="'+k+'"></button>').join('')})}
 pager.addEventListener('scroll',()=>{clearTimeout(pager._t);pager._t=setTimeout(drawDots,80)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)pager.scrollTo({left:+b.dataset.go*pager.clientWidth,behavior:'smooth'})});
 window.addEventListener('resize',()=>{pager.scrollLeft=pageIdx()*pager.clientWidth});
 /* drift back to the clock after 2 minutes on screen 2 */
 let idle=0;document.addEventListener('pointerdown',()=>idle=0);
-setInterval(()=>{if(pageIdx()===1&&++idle>=120){idle=0;pager.scrollTo({left:0,behavior:'smooth'})}},1000);
+setInterval(()=>{if(pageIdx()>=1&&++idle>=120){idle=0;pager.scrollTo({left:0,behavior:'smooth'})}},1000);
 
 /* ================= focus timer ================= */
 const MODES={focus:[25,'Focus'],short:[5,'Short break'],long:[15,'Long break']},C=339.29;
@@ -520,11 +621,12 @@ async function checkUpdate(){
 }
 
 /* ================= start ================= */
-async function refreshAll(){loadBins();await loadHome();loadAway();loadRain()}
+async function refreshAll(){loadBins();loadAH();await loadHome();loadAway();loadRain()}
 fRender();tick();drawDots();render();refreshAll();keepAwake();
 setInterval(()=>{tick();fTick()},1000);
 setInterval(loadRain,5*60*1000);
 setInterval(loadBins,3*60*60*1000);
+setInterval(loadAH,15*60*1000);
 setInterval(()=>{loadHome();loadAway()},15*60*1000);
 setInterval(render,60*1000);
 setInterval(checkUpdate,10*60*1000);
