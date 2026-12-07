@@ -44,6 +44,10 @@ b{font-weight:700;color:var(--ink)}
 .now{margin-top:calc(var(--u)*3.3);display:flex;align-items:center;gap:calc(var(--u)*2.6);font-size:calc(var(--u)*4.2);color:var(--dim);white-space:nowrap}
 .now .ico{width:calc(var(--u)*8.3);height:calc(var(--u)*8.3)}
 .now .t{font-size:calc(var(--u)*6.4);font-weight:500;color:var(--ink);letter-spacing:-.01em}
+.s1 .clock{transform:translateY(calc(var(--u)*-2.8))}
+.air{margin-top:calc(var(--u)*2.2);display:flex;align-items:center;gap:calc(var(--u)*2.2);font-size:calc(var(--u)*3.9);color:var(--dim);white-space:nowrap}
+.air b{font-weight:700}.air .sep{color:#3a4256}
+.air .dot{width:9px;height:9px}
 .wwrap{position:relative}
 .vdots{position:absolute;left:calc(var(--u)*-3.9);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
 .vdots i{width:4px;height:4px;border-radius:2px;background:#3a4256;transition:height .4s,background .4s}
@@ -201,6 +205,7 @@ b{font-weight:700;color:var(--ink)}
         <div class="time" id="time">--:--</div>
         <div class="date" id="date">&nbsp;</div>
         <div class="now" id="nowWx">&nbsp;</div>
+        <div class="air" id="air">&nbsp;</div>
       </div>
       <div class="rcol">
         <div class="wwrap"><div class="vdots" id="wdots"></div><div class="stack" id="one"></div></div>
@@ -251,7 +256,7 @@ b{font-weight:700;color:var(--ink)}
 <script>
 {
 /* ================= settings ================= */
-const VERSION='2.4.0';
+const VERSION='2.5.0';
 const HOME={name:'Zaandam',tz:'Europe/Amsterdam',lat:52.4389,lon:4.8258};
 const AWAY={name:'Odivelas',tz:'Europe/Lisbon',lat:38.7928,lon:-9.1838};
 const WIDGET_SECONDS=9, PAIR_SECONDS=10, MSG_SECONDS=7;
@@ -308,7 +313,7 @@ async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)thr
 
 async function loadHome(){
   try{
-    S.home=await getJSON(omUrl(HOME,'&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,relative_humidity_2m'+
+    S.home=await getJSON(omUrl(HOME,'&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,relative_humidity_2m,pressure_msl&hourly=pressure_msl'+
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&minutely_15=precipitation,temperature_2m&forecast_minutely_15=9&forecast_days=6'));
     S.errHome=false;
   }catch(e){S.errHome=true}
@@ -321,6 +326,21 @@ async function loadAway(){
   }catch(e){S.errAway=true}
   render();
 }
+/* Air quality: Open-Meteo (CAMS European AQI) */
+async function loadAir(){
+  try{S.air=await getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+HOME.lat+'&longitude='+HOME.lon+'&current=european_aqi&timezone='+encodeURIComponent(HOME.tz))}
+  catch(e){}
+  render();
+}
+function aqiInfo(v){v=+v;return v<=20?['Good','#50d0a0']:v<=40?['Fair','#7fd1a0']:v<=60?['Moderate','#ffd166']:v<=80?['Poor','#ff9f5a']:v<=100?['Very poor','#ff6a5c']:['Extremely poor','#c07bff']}
+function pressureLine(){
+  const H=S.home;if(!H||!H.current||H.current.pressure_msl==null)return '';
+  const p=+H.current.pressure_msl,hr=H.hourly;let trend='steady',arrow='→';
+  if(hr&&hr.time){const now=parts(new Date(),HOME.tz),key=now.year+'-'+String(MONTHS.indexOf(now.month)+1).padStart(2,'0')+'-'+String(now.day).padStart(2,'0')+'T'+now.hour+':00';
+    const i=hr.time.indexOf(key);if(i>=3){const d=p-hr.pressure_msl[i-3];if(d<=-1){trend='falling';arrow='↓'}else if(d>=1){trend='rising';arrow='↑'}}}
+  return '<span><b style="color:var(--soft)">'+Math.round(p)+' hPa</b> '+arrow+' '+trend+'</span>';
+}
+
 /* Buienradar: 5-minute rain forecast for the next 2 hours. "077|17:05" per line, mm/h = 10^((v-109)/32) */
 async function loadRain(){
   try{
@@ -546,6 +566,10 @@ function render(){
   document.querySelectorAll('[data-ahage]').forEach(el=>el.textContent=ahAge());
   $('two').innerHTML=html.map((h,i)=>'<div class="'+(i===pi?'on':'')+'">'+h+'</div>').join('');
   $('bin').innerHTML=wBin();
+  {const a=S.air&&S.air.current&&S.air.current.european_aqi,pl=pressureLine(),parts2=[];
+    if(a!=null){const [lab,col]=aqiInfo(a);parts2.push('<span style="display:flex;align-items:center;gap:6px"><i class="dot" style="background:'+col+'"></i>Air <b style="color:'+col+'">'+Math.round(a)+'</b> '+lab+'</span>')}
+    if(pl)parts2.push(pl);
+    $('air').innerHTML=parts2.join('<span class="sep">|</span>')||'&nbsp;';}
   if(S.home&&S.home.current){const c=S.home.current,[k,l]=wmo(c.weather_code,+c.is_day===1);
     $('nowWx').innerHTML=icon(k)+'<span class="t" style="color:'+tcol(c.temperature_2m)+'">'+Math.round(c.temperature_2m)+'°</span><span>'+esc(l)+' · feels like '+Math.round(c.apparent_temperature)+'°</span>';}
   $('wdots').innerHTML=WIDGETS.map((_,i)=>'<i class="'+(i===wi?'on':'')+'"></i>').join('');
@@ -621,12 +645,13 @@ async function checkUpdate(){
 }
 
 /* ================= start ================= */
-async function refreshAll(){loadBins();loadAH();await loadHome();loadAway();loadRain()}
+async function refreshAll(){loadBins();loadAH();loadAir();await loadHome();loadAway();loadRain()}
 fRender();tick();drawDots();render();refreshAll();keepAwake();
 setInterval(()=>{tick();fTick()},1000);
 setInterval(loadRain,5*60*1000);
 setInterval(loadBins,3*60*60*1000);
 setInterval(loadAH,15*60*1000);
+setInterval(loadAir,30*60*1000);
 setInterval(()=>{loadHome();loadAway()},15*60*1000);
 setInterval(render,60*1000);
 setInterval(checkUpdate,10*60*1000);
