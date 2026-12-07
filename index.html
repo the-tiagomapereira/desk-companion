@@ -39,6 +39,8 @@ b{font-weight:700;color:var(--ink)}
 .time{font-size:calc(var(--u)*32);font-weight:300;line-height:.9;letter-spacing:-.045em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .time .sec{font-size:.26em;font-weight:500;color:var(--dim);letter-spacing:0;margin-left:.3em}
 .date{margin-top:calc(var(--u)*2.8);font-size:calc(var(--u)*5.3);font-weight:500;color:var(--soft)}
+.date .dn{color:var(--sun);font-weight:700}
+.date .yr{color:var(--dim);font-weight:400}
 .now{margin-top:calc(var(--u)*3.3);display:flex;align-items:center;gap:calc(var(--u)*2.6);font-size:calc(var(--u)*4.2);color:var(--dim);white-space:nowrap}
 .now .ico{width:calc(var(--u)*8.3);height:calc(var(--u)*8.3)}
 .now .t{font-size:calc(var(--u)*6.4);font-weight:500;color:var(--ink);letter-spacing:-.01em}
@@ -195,7 +197,7 @@ b{font-weight:700;color:var(--ink)}
 <script>
 {
 /* ================= settings ================= */
-const VERSION='2.3.0';
+const VERSION='2.3.1';
 const HOME={name:'Zaandam',tz:'Europe/Amsterdam',lat:52.4389,lon:4.8258};
 const AWAY={name:'Odivelas',tz:'Europe/Lisbon',lat:38.7928,lon:-9.1838};
 const WIDGET_SECONDS=9, PAIR_SECONDS=10, MSG_SECONDS=7;
@@ -240,6 +242,8 @@ function wmo(c,day){c=+c;
   if(c>=95) return ['storm','Thunderstorm'];
   return ['cloud','Cloudy'];
 }
+/* temperature colour: icy below 0, blue when cold, green when mild, gold when warm, orange-red when hot */
+function tcol(t){t=+t;return t<=0?'#a9e1ff':t<=10?'#7aa2ff':t<=17?'#7fd1a0':t<=24?'#ffc36b':'#ff8a5c'}
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((+d%360)+360)%360/45)%8];
 
 /* ================= data ================= */
@@ -442,7 +446,7 @@ function render(){
   $('two').innerHTML=html.map((h,i)=>'<div class="'+(i===pi?'on':'')+'">'+h+'</div>').join('');
   $('bin').innerHTML=wBin();
   if(S.home&&S.home.current){const c=S.home.current,[k,l]=wmo(c.weather_code,+c.is_day===1);
-    $('nowWx').innerHTML=icon(k)+'<span class="t">'+Math.round(c.temperature_2m)+'°</span><span>'+esc(l)+' · feels like '+Math.round(c.apparent_temperature)+'°</span>';}
+    $('nowWx').innerHTML=icon(k)+'<span class="t" style="color:'+tcol(c.temperature_2m)+'">'+Math.round(c.temperature_2m)+'°</span><span>'+esc(l)+' · feels like '+Math.round(c.apparent_temperature)+'°</span>';}
   $('wdots').innerHTML=WIDGETS.map((_,i)=>'<i class="'+(i===wi?'on':'')+'"></i>').join('');
   msgList=messages();if(mi>=msgList.length)mi=0;
   document.querySelectorAll('[data-msgs]').forEach(el=>{el.innerHTML=msgList.map((m,i)=>'<div class="m '+m[0]+(i===mi?' on':'')+'">'+m[1]+'</div>').join('')});
@@ -458,7 +462,7 @@ function tick(){
   const d=new Date(),p=parts(d,HOME.tz);
   $('time').innerHTML=esc(p.hour+':'+p.minute)+'<span class="sec">'+esc(p.second)+'</span>';
   $('mini').textContent=p.hour+':'+p.minute;
-  $('date').textContent=p.weekday+' '+p.day+' '+p.month;
+  $('date').innerHTML=esc(p.weekday)+', <span class="dn">'+esc(p.day)+'</span> '+esc(p.month)+' <span class="yr">| '+esc(p.year)+'</span>';
   const h=+p.hour;
   document.body.classList.toggle('night',(h>=23||h<7)&&Date.now()>wakeUntil&&!$('focus').classList.contains('on'));
 }
