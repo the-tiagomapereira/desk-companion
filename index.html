@@ -83,7 +83,23 @@ b{font-weight:700;color:var(--ink)}
 .s2grid>#cal>.card,.s2grid>.stack>div>.card,#ahWatch>.card,#ahSales>.card,#ahHold>.card,.ahcol>div>.card{flex:1}
 .ahcol>div{flex:1}
 /* breathing room: the same gap above and below the cards as between them */
-.s2,.s3,.s4{gap:calc(var(--u)*3.9)}
+.s2,.s3,.s4,.s5,.s6{gap:calc(var(--u)*3.9)}
+#chSum,#chList{display:flex}#chSum>.card,#chList>.card{flex:1}
+#chSum>.card{justify-content:space-between}
+.gsplit{display:flex;height:calc(var(--u)*2.6);border-radius:99px;overflow:hidden;background:#1a1f2b;gap:2px}
+.gsplit i{display:block;height:100%}
+.gleg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*.8) calc(var(--u)*3);font-size:calc(var(--u)*3.2);color:var(--soft)}
+.gleg span{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 2.6em calc(var(--u)*11) 4.9em calc(var(--u)*4);column-gap:calc(var(--u)*2);align-items:center;font-size:calc(var(--u)*3.5);white-space:nowrap}
+.crow .n{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.crow .lv{color:var(--dim);text-align:right}
+.crow .mb{height:6px;border-radius:3px;background:#1a1f2b;position:relative;overflow:hidden}
+.crow .mb i{position:absolute;top:0;bottom:0;left:0}
+.crow .v{text-align:right}
+.crow svg{width:calc(var(--u)*4);height:calc(var(--u)*4);display:block}
+.crow small{display:block;font-weight:400;font-size:.85em;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+#chList .rows{flex:1;justify-content:space-around}
+.empty{align-items:center;justify-content:center;text-align:center;color:var(--dim);border-style:dashed}
 /* the main element of a stretched card takes the extra room, so headers, charts and their labels stay together */
 #ahWatch .rows{flex:1;justify-content:space-between}
 .ahcol .spark,#ahHold .spark{flex:1 1 0;height:0;min-height:calc(var(--u)*6.5)}
@@ -164,6 +180,24 @@ b{font-weight:700;color:var(--ink)}
 .g{color:#ffd36b}.sv{color:#c9d0dc}.cp{color:#e09a6a}
 .q0{color:#9d9d9d}.q2{color:#62e06b}.q3{color:#5aa9ff}.q4{color:#c07bff}
 
+/* characters screen */
+.chgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3.3);align-content:stretch}
+.chgrid>.card{gap:calc(var(--u)*1.2);padding:calc(var(--u)*2.6) calc(var(--u)*3.6);justify-content:space-between;min-height:0;height:100%;overflow:hidden}
+.ch1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch1 h2{font-size:calc(var(--u)*4.4);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch1 span{font-size:calc(var(--u)*3.2);color:var(--dim);white-space:nowrap}
+.xpbar{position:relative;height:calc(var(--u)*2.2);border-radius:99px;background:#1a1f2b;overflow:hidden}
+.xpbar i{position:absolute;top:0;bottom:0;left:0}
+.xpbar .xr{background:rgba(77,163,255,.45)}.xpbar .xf{background:linear-gradient(90deg,#8a63ff,#b08cff);border-radius:99px}
+.chl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:calc(var(--u)*3.3);color:var(--soft);white-space:nowrap}
+.chl>span{display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chl svg{width:calc(var(--u)*3.8);height:calc(var(--u)*3.8);flex:none}
+.chl .rs{color:#7fb8ff}.chl .mu{color:var(--dim)}
+.tag{font-size:.82em;padding:0 .55em;border-radius:99px;border:1px solid rgba(255,255,255,.12);color:var(--dim)}
+.tag.on{color:#ffd36b;border-color:rgba(255,211,107,.35);background:rgba(255,211,107,.08)}
+.sumk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*1.1) calc(var(--u)*3.3)}
+.sumk small{display:block;font-size:calc(var(--u)*3);color:var(--dim)}.sumk div{font-size:calc(var(--u)*4.2);font-weight:500;white-space:nowrap;line-height:1.3}
+
 /* footer */
 .foot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.9)}
 .msgs .m{justify-self:center;display:flex;align-items:center;gap:8px;font-size:calc(var(--u)*3.9);color:var(--soft);
@@ -233,6 +267,18 @@ b{font-weight:700;color:var(--ink)}
     <div class="mid ahgrid"><div id="ahSales"></div><div id="ahHold"></div></div>
     <div class="foot"><div class="msgs"><div class="m ahm"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-ahage>…</span></div></div><div class="pdots" data-pd></div></div>
   </section>
+
+  <section class="screen s5" aria-label="Characters">
+    <div class="top"><span><b data-mini>--:--</b> · Characters</span><span id="chTotal"></span></div>
+    <div class="mid chgrid" id="chars"></div>
+    <div class="foot"><div class="msgs"><div class="m ahm"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-chage>…</span></div></div><div class="pdots" data-pd></div></div>
+  </section>
+
+  <section class="screen s6" aria-label="Characters overview">
+    <div class="top"><span><b data-mini>--:--</b> · All characters</span><span></span></div>
+    <div class="mid ahgrid"><div id="chSum"></div><div id="chList"></div></div>
+    <div class="foot"><div class="msgs"><div class="m ahm"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-chage>…</span></div></div><div class="pdots" data-pd></div></div>
+  </section>
 </div>
 
 <div class="focus" id="focus" role="dialog" aria-label="Focus timer">
@@ -256,7 +302,7 @@ b{font-weight:700;color:var(--ink)}
 <script>
 {
 /* ================= settings ================= */
-const VERSION='2.5.0';
+const VERSION='2.7.0';
 const HOME={name:'Zaandam',tz:'Europe/Amsterdam',lat:52.4389,lon:4.8258};
 const AWAY={name:'Odivelas',tz:'Europe/Lisbon',lat:38.7928,lon:-9.1838};
 const WIDGET_SECONDS=9, PAIR_SECONDS=10, MSG_SECONDS=7;
@@ -306,7 +352,7 @@ function tcol(t){t=+t;return t<=0?'#a9e1ff':t<=10?'#7aa2ff':t<=17?'#7fd1a0':t<=2
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((+d%360)+360)%360/45)%8];
 
 /* ================= data ================= */
-const S={home:null,away:null,rain:null,bins:null,ah:null,errHome:false,errAway:false,errBins:false,errAH:false};
+const S={home:null,away:null,rain:null,bins:null,ah:null,chars:null,errChars:false,errHome:false,errAway:false,errBins:false,errAH:false};
 
 function omUrl(p,extra){return 'https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&timezone='+encodeURIComponent(p.tz)+extra}
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
@@ -439,6 +485,69 @@ function wHold(){const A=S.ah;if(!A)return ahEmpty('Your stash');const h=A.holdi
     '<div class="kpi"><span class="k">'+money(h.total)+'</span><span class="s">market value</span></div>'+
     spark(h.series,'spark','#ffc36b')+'<div class="rows">'+top+'</div></div>'}
 
+/* ================= characters (data/chars.json, from Marisco's Character Snapshot) ================= */
+async function loadChars(){
+  try{const r=await fetch('data/chars.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);S.chars=await r.json();S.errChars=false}
+  catch(e){S.errChars=true}
+  render();
+}
+const CLASS_COL={DRUID:'#ff7c0a',SHAMAN:'#3d9bff',HUNTER:'#aad372',PALADIN:'#f48cba',MAGE:'#3fc7eb',PRIEST:'#f0f0f0',ROGUE:'#fff468',WARLOCK:'#8788ee',WARRIOR:'#c69b6d'};
+const cap=s=>s?s.charAt(0)+s.slice(1).toLowerCase():'';
+function ago(t){const m=(Date.now()/1000-t)/60;return m<60?Math.max(1,Math.round(m))+' min ago':m<48*60?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
+function dur(sec){sec=+sec||0;const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600);return d?d+'d '+h+'h':h+'h '+Math.floor(sec%3600/60)+'m'}
+function num(n){return Math.round(n).toLocaleString('en-GB')}
+/* rested keeps growing offline: 5% of a level per 8 h in an inn or city, a quarter of that outside; capped at 150% */
+function restedNow(c){if(!c.xpMax)return 0;const hrs=Math.max(0,(Date.now()/1000-(c.lastLogout||c.lastSeen))/3600);
+  return Math.min(c.xpMax*1.5,c.rested+c.xpMax*(c.resting?0.05:0.0125)*hrs/8)}
+const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>';
+const ENV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>';
+function wChar(c){
+  const col=CLASS_COL[c.class]||'#cfd5e2',max=c.xpMax>0,now=Date.now()/1000;
+  const pctv=max?c.xp/c.xpMax*100:100,rn=restedNow(c),rp=max?Math.min(100-pctv,rn/c.xpMax*100):0;
+  const ended=(c.auctions||[]).filter(t=>t>(c.lastLogout||0)&&t<=now).length,running=(c.auctions||[]).filter(t=>t>now).length;
+  let mail='<span class="mu">'+ENV+'No mail</span>';
+  if(c.mail&&c.mail.unread) mail='<span class="tag on" style="display:flex;align-items:center;gap:4px">'+ENV+'Mail waiting'+(c.mail.count?' ('+c.mail.count+')':'')+'</span>';
+  else if(ended) mail='<span class="tag on" style="display:flex;align-items:center;gap:4px">'+ENV+'Mail likely · '+ended+' auction'+(ended>1?'s':'')+' ended</span>';
+  else if(running) mail='<span class="mu">'+ENV+running+' auction'+(running>1?'s':'')+' running</span>';
+  const place=[c.subZone,c.zone].filter(Boolean).join(', ')||'Unknown';
+  return '<div class="card"><div class="ch1"><h2 style="color:'+col+'">'+esc(c.name)+'</h2><span>Level '+esc(c.level)+' '+esc(c.race||'')+' '+esc(cap(c.class))+'</span></div>'+
+    '<div class="xpbar"><i class="xr" style="left:'+pctv.toFixed(1)+'%;width:'+rp.toFixed(1)+'%"></i><i class="xf" style="width:'+pctv.toFixed(1)+'%"></i></div>'+
+    '<div class="chl">'+(max?'<span>'+num(c.xp)+' / '+num(c.xpMax)+' XP · <b>'+pctv.toFixed(1)+'%</b></span><span class="rs">Rested '+num(rn)+(rn>=c.xpMax*1.5-1?' · full':'')+'</span>':'<span>Max level</span>')+'</div>'+
+    '<div class="chl"><span>'+PIN+esc(place)+'</span>'+(c.resting?'<span class="tag">resting</span>':'')+'</div>'+
+    '<div class="chl"><span>'+money(c.money)+'</span>'+mail+'</div></div>';
+}
+function wCharSum(D){const cs=D.chars,now=Date.now()/1000,pl=cs.reduce((a,c)=>a+(+c.played||0),0),last=cs.reduce((a,c)=>(c.lastLogout||0)>(a.lastLogout||0)?c:a,cs[0]);
+  const mail=cs.filter(c=>(c.mail&&c.mail.unread)||(c.auctions||[]).some(t=>t>(c.lastLogout||0)&&t<=now)).length,running=cs.reduce((a,c)=>a+(c.auctions||[]).filter(t=>t>now).length,0);
+  const tot=Math.max(1,D.money),bySort=cs.slice().sort((a,b)=>b.money-a.money);
+  const split=bySort.map(c=>'<i style="width:'+(c.money/tot*100).toFixed(1)+'%;background:'+(CLASS_COL[c.class]||'#cfd5e2')+'"></i>').join('');
+  const leg=bySort.map(c=>'<span><i class="dot" style="background:'+(CLASS_COL[c.class]||'#cfd5e2')+'"></i>'+esc((c.name||'').split(' ')[0])+' <b style="font-weight:500">'+Math.round(c.money/tot*100)+'%</b></span>').join('');
+  return '<div class="card"><div class="hd"><h2>All characters</h2><span>'+cs.length+' saved</span></div>'+
+    '<div class="kpi"><span class="k">'+money(D.money)+'</span><span class="s">total gold</span></div>'+
+    '<div class="gsplit">'+split+'</div><div class="gleg">'+leg+'</div>'+
+    '<div class="sumk"><div><small>Played</small>'+dur(pl)+'</div><div><small>Last played</small>'+esc((last.name||'').split(' ')[0])+', '+ago(last.lastLogout||last.lastSeen)+'</div>'+
+    '<div><small>Mail waiting</small>'+mail+' character'+(mail===1?'':'s')+'</div><div><small>Auctions running</small>'+running+'</div></div></div>'}
+function wCharList(D){
+  const now=Date.now()/1000;
+  const rows=D.chars.map(c=>{const col=CLASS_COL[c.class]||'#cfd5e2',max=c.xpMax>0,p=max?c.xp/c.xpMax*100:100,rp=max?Math.min(100-p,restedNow(c)/c.xpMax*100):0;
+    const ended=(c.auctions||[]).filter(t=>t>(c.lastLogout||0)&&t<=now).length,mailOn=(c.mail&&c.mail.unread)||ended;
+    return '<div class="crow"><span class="n" style="color:'+col+'">'+esc(c.name)+'<small>'+esc(c.subZone||c.zone||'')+'</small></span>'+
+      '<span class="lv">Lv '+esc(c.level)+'</span>'+
+      '<span class="mb"><i style="left:'+p.toFixed(0)+'%;width:'+rp.toFixed(0)+'%;background:rgba(77,163,255,.5)"></i><i style="width:'+p.toFixed(0)+'%;background:#9b74ff"></i></span>'+
+      '<span class="v">'+money(c.money)+'</span>'+
+      '<span style="color:'+(mailOn?'#ffd36b':'#3a4256')+'">'+ENV+'</span></div>'}).join('');
+  return '<div class="card"><div class="hd"><h2>Characters</h2><span>level · XP · gold · mail</span></div><div class="rows">'+rows+'</div></div>'}
+function renderChars(){
+  const D=S.chars;
+  if(!D||!D.chars||!D.chars.length){$('chars').innerHTML='<div class="card" style="grid-column:1/-1"><div class="note muted">'+(S.errChars?'No character snapshot yet. Log in, then log out or /reload, and sync.':'Loading…')+'</div></div>';$('chTotal').textContent='';return}
+  const cards=D.chars.slice(0,4).map(wChar);while(cards.length<4)cards.push('<div class="card empty"><div class="note">Log in on another character, then log out or /reload, to add it here</div></div>');
+  $('chars').innerHTML=cards.join('');
+  $('chTotal').innerHTML='Total '+money(D.money);
+  const d=new Date(D.saved*1000);
+  const age='Snapshot '+new Intl.DateTimeFormat('en-GB',{timeZone:HOME.tz,weekday:'short',day:'numeric',month:'short'}).format(d)+', '+hm(d,HOME.tz)+' ('+ago(D.saved)+') · '+D.chars.length+' characters';
+  document.querySelectorAll('[data-chage]').forEach(el=>el.textContent=age);
+  $('chSum').innerHTML=wCharSum(D);$('chList').innerHTML=wCharList(D);
+}
+
 /* ================= widgets ================= */
 function rainInfo(){
   const R=S.rain;if(!R) return null;
@@ -564,6 +673,7 @@ function render(){
   $('ahWatch').innerHTML=wWatch();$('ahIndex').innerHTML=wIndex();$('ahMovers').innerHTML=wMovers();
   $('ahSales').innerHTML=wSales();$('ahHold').innerHTML=wHold();
   document.querySelectorAll('[data-ahage]').forEach(el=>el.textContent=ahAge());
+  renderChars();
   $('two').innerHTML=html.map((h,i)=>'<div class="'+(i===pi?'on':'')+'">'+h+'</div>').join('');
   $('bin').innerHTML=wBin();
   {const a=S.air&&S.air.current&&S.air.current.european_aqi,pl=pressureLine(),parts2=[];
@@ -645,13 +755,14 @@ async function checkUpdate(){
 }
 
 /* ================= start ================= */
-async function refreshAll(){loadBins();loadAH();loadAir();await loadHome();loadAway();loadRain()}
+async function refreshAll(){loadBins();loadAH();loadAir();loadChars();await loadHome();loadAway();loadRain()}
 fRender();tick();drawDots();render();refreshAll();keepAwake();
 setInterval(()=>{tick();fTick()},1000);
 setInterval(loadRain,5*60*1000);
 setInterval(loadBins,3*60*60*1000);
 setInterval(loadAH,15*60*1000);
 setInterval(loadAir,30*60*1000);
+setInterval(loadChars,15*60*1000);
 setInterval(()=>{loadHome();loadAway()},15*60*1000);
 setInterval(render,60*1000);
 setInterval(checkUpdate,10*60*1000);

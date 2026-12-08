@@ -10,6 +10,13 @@ A full-screen desk display for an old Huawei P20 Lite (landscape, notch on the l
 
 Live at https://the-tiagomapereira.github.io/desk-companion/
 
+## Character screens (5 and 6)
+Screen 5 shows one card per character (level, XP with rested XP, location, gold, mail), screen 6 an overview of all
+characters. They read `data/chars.json`, built from the addon Marisco's Character Snapshot
+(`MariscosCharSnapshot.lua`) plus the item value scanner's auction list:
+
+    python3 tools/export_chars.py <MariscosCharSnapshot.lua> data/chars.json [MariscosItemValueScanner.lua]
+
 ## Auction House screens (3 and 4)
 Screens 3 (Auction House) and 4 (Your gold) read `data/ah.json`, built from the World of Warcraft addon
 Marisco's Item Value Scanner (its SavedVariables file `MariscosItemValueScanner.lua`, written when you log out or `/reload`):
