@@ -81,7 +81,7 @@ NOT = re.compile(r"writ|shirt|anti-venom|cooked|waylaid crate|recipe|pattern|pla
                  r"sword|axe|mace|dagger|staff|bow|gun|shield|wand|card|ace of|deck|potion|elixir|flask|scroll|"
                  r"armor|cuffs|leggings|gauntlets|sash|cap|hood|mantle|spaulders|jerkin|girdle|wraps|sandals|treads|"
                  r"bindings|wristguards|bracer|cord|britches|kilt|trousers|tabard|shirt|cape|crown|circlet|mask|visor|"
-                 r"pauldrons|breastplate|hauberk|harness|chestpiece|handguards|mitts|greaves|sabatons|stompers|choker|band|signet|charm|trinket", re.I)
+                 r"pauldrons|breastplate|hauberk|harness|chestpiece|handguards|mitts|greaves|sabatons|stompers|choker|band|signet|charm|trinket|page|green hills", re.I)
 relevant = set(NOTABLE) | {i for i, on in r.get('watch', {}).items() if on}
 for c in r.get('chars', {}).values():
     for k in ('bags', 'bank'): relevant |= set((c.get(k) or {}).keys())
